@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Фразовые глаголы для ЕГЭ</title>
+<meta name="claude:search" content="Тренажёр фразовых глаголов для ЕГЭ по английскому. В каждом раунде до 10 предложений с пропуском: можно выбирать из четырёх вариантов или вписывать ответ, включить таймер, выбрать тему, несколько групп по глаголу (look, take, get и другие), уровень сложности и тур из семи раундов по темам с выгрузкой таблицы ошибок в CSV. Таблица прогресса показывает, в каких глаголах ученик ошибается. После ответа показывается перевод глагола, в конце разбор ошибок. Выглядит как бланк экзамена.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e9edf5;--paper:#fbfcff;--ink:#17203d;--mute:#5d6786;--line:#c5cde0;
+  --accent:#2c47f0;--accent-soft:#e3e8ff;--ok:#16794f;--ok-bg:#dff3e8;--bad:#b8283f;--bad-bg:#fbe3e7;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#0f1426;--paper:#171e38;--ink:#e8ecfb;--mute:#97a1c4;--line:#2d3760;
+  --accent:#8ea0ff;--accent-soft:#232c55;--ok:#6ad4a0;--ok-bg:#15352a;--bad:#ff8da0;--bad-bg:#3d1a24;}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1426;--paper:#171e38;--ink:#e8ecfb;--mute:#97a1c4;--line:#2d3760;
+  --accent:#8ea0ff;--accent-soft:#232c55;--ok:#6ad4a0;--ok-bg:#15352a;--bad:#ff8da0;--bad-bg:#3d1a24;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Onest,system-ui,sans-serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+h1{font:700 22px/1.2 Onest,sans-serif;margin:0}
+.stat{color:var(--mute);font-size:14px}
+.sheet{background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:20px;box-shadow:6px 6px 0 var(--line)}
+.cells{display:flex;gap:4px;margin-bottom:22px}
+.cell{flex:1;height:10px;border:1.5px solid var(--ink);border-radius:2px;background:transparent}
+.cell.ok{background:var(--ok);border-color:var(--ok)}
+.cell.bad{background:var(--bad);border-color:var(--bad)}
+.cell.cur{background:var(--accent-soft);border-color:var(--accent)}
+.task{color:var(--mute);font-size:14px;margin-bottom:10px}
+.sentence{font:400 25px/1.55 "PT Serif",Georgia,serif;margin:0 0 24px;max-width:34ch}
+.gap{display:inline-block;min-width:7.5ch;border-bottom:2px solid var(--ink);text-align:center;padding:0 6px;font-weight:700;line-height:1.2}
+.gap.ok{color:var(--ok);border-color:var(--ok)}
+.gap.bad{color:var(--bad);border-color:var(--bad)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}.sentence{font-size:22px}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;font:500 17px Onest,sans-serif;color:var(--ink);
+  background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:12px;cursor:pointer;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--paper)}
+.opt.dim{opacity:.55}
+.fb{margin-top:20px;padding:14px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+.fb b{font-weight:700}
+.row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{font:700 16px Onest,sans-serif;background:var(--accent);color:var(--paper);border:0;border-radius:6px;padding:13px 22px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.score{font:700 56px/1 Onest,sans-serif;margin:4px 0 6px}
+.list{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.list li{border:1.5px solid var(--line);border-radius:6px;padding:12px;font-family:"PT Serif",Georgia,serif;font-size:17px}
+.list small{display:block;font-family:Onest,sans-serif;color:var(--mute);margin-top:4px;font-size:14px}
+.hint{color:var(--mute);font-size:13px;margin-top:14px}
+.h2{font:700 15px Onest,sans-serif;color:var(--mute);margin:18px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 15px Onest,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer;min-height:44px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip:focus-visible,.inp:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.timer{height:6px;border:1.5px solid var(--ink);border-radius:3px;margin:-8px 0 18px;overflow:hidden}
+.timer span{display:block;height:100%;width:100%;background:var(--accent)}
+.timer[data-low="1"] span{background:var(--bad)}
+.hint2{color:var(--mute);margin:-8px 0 14px;font-size:15px}
+.inp{flex:1;min-width:0;font:500 18px Onest,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:12px}
+.row.typ{margin-top:0}
+.tw{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:700;color:var(--mute);font-size:13px;white-space:nowrap}
+td:nth-child(2){min-width:150px}
+tr.weak td:first-child{box-shadow:inset 4px 0 var(--bad)}
+tr.good td:first-child{box-shadow:inset 4px 0 var(--ok)}
+.pb{display:inline-block;width:56px;height:8px;border:1.5px solid var(--ink);border-radius:2px;margin-right:8px;vertical-align:middle;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.oth{margin-top:8px;color:var(--mute);font-size:15px}
+.oth:empty{display:none}
+.rb{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;background:var(--accent);color:var(--paper);padding:10px 14px;border-radius:6px;margin-bottom:16px}
+.rn{font:500 15px Onest,sans-serif}
+.rt{font:700 21px/1.2 Onest,sans-serif}
+.row.nav{margin-top:22px;padding-top:14px;border-top:1.5px dashed var(--line)}
+.oth b{color:var(--ink)}
+textarea.exm{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:8px}
+@media (prefers-reduced-motion:no-preference){.gap{transition:color .2s,border-color .2s}.opt{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Фразовые глаголы · ЕГЭ</h1>
+    <span class="stat" id="stat"></span>
+  </header>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+  <p class="hint">Клавиши 1–4 выбирают вариант, Enter — следующее задание.</p>
+</main>
+<script>
+// [предложение, верный ответ, [3 неверных], перевод]
+var POOL=[
+["I can’t ___ what the sign says from here.","make out",["make up","make for","make over"],"разобрать, различить"],
+["She ___ the job offer because the salary was too low.","turned down",["turned up","turned in","turned over"],"отклонить"],
+["We had to ___ the picnic because of the rain.","call off",["call on","call up","call for"],"отменить"],
+["He ___ his father: they both love chess.","takes after",["takes up","takes off","takes in"],"быть похожим на (родителя)"],
+["Please ___ my cat while I’m away.","look after",["look for","look into","look out"],"присматривать, ухаживать"],
+["The police are ___ the case.","looking into",["looking for","looking after","looking up"],"расследовать, изучать"],
+["I’m ___ seeing you at the party.","looking forward to",["looking up to","looking out for","looking down on"],"ждать с нетерпением"],
+["The plane ___ an hour late.","took off",["took in","took over","took up"],"взлететь"],
+["She ___ a brilliant idea.","came up with",["came down with","came across","came over"],"придумать"],
+["I ___ an old photo while cleaning.","came across",["came up with","came round","came off"],"случайно найти, наткнуться"],
+["He ___ smoking last year.","gave up",["gave in","gave away","gave out"],"бросить (привычку)"],
+["The teacher ___ the tests to the class.","handed out",["handed in","handed over","handed down"],"раздать"],
+["We have ___ milk, so I’m going to the shop.","run out of",["run into","run over","run away from"],"закончиться, истощиться"],
+["Don’t ___ until tomorrow what you can do today.","put off",["put on","put out","put away"],"откладывать"],
+["I can’t ___ this noise any longer.","put up with",["put down to","put through","put forward"],"мириться, терпеть"],
+["The fire ___ at midnight.","broke out",["broke in","broke up","broke into"],"вспыхнуть, разразиться"],
+["Our car ___ on the motorway.","broke down",["broke up","broke out","broke off"],"сломаться (о технике)"],
+["They ___ a new company in 2020.","set up",["set off","set aside","set in"],"основать, создать"],
+["We ___ early to avoid the traffic.","set off",["set up","set down","set about"],"отправиться в путь"],
+["She ___ three children on her own.","brought up",["brought in","brought about","brought back"],"воспитывать"],
+["Climate change may ___ serious problems.","bring about",["bring up","bring in","bring down"],"вызывать, приводить к"],
+["It ___ that he was right all along.","turned out",["turned off","turned over","turned round"],"оказаться"],
+["It took her a week to ___ the flu.","get over",["get along","get away","get off"],"оправиться, пережить"],
+["They ___ well with their neighbours.","get along",["get over","get away","get through"],"ладить"],
+["The scientists ___ an experiment last week.","carried out",["carried on","carried away","carried off"],"проводить, выполнять"],
+["I’ll ___ you ___ at seven.","pick … up",["pick … out","pick … on","pick … at"],"заехать за кем-то"],
+["She ___ with her brother over money.","fell out",["fell off","fell behind","fell for"],"поссориться"],
+["He ___ of university after a year.","dropped out",["dropped in","dropped off","dropped by"],"бросить учёбу"],
+["The alarm clock ___ at six.","went off",["went up","went over","went on"],"прозвонить, сработать"],
+["Hurry ___, we’re late!","up",["on","out","off"],"поторопиться (hurry up)"],
+["You should ___ the meaning of this word in a dictionary.","look up",["look out","look over","look on"],"найти (в справочнике)"],
+["The company ___ 200 workers last year.","laid off",["laid down","laid out","laid on"],"уволить (из-за сокращений)"],
+["Be careful! A car is coming — ___!","look out",["look up","look into","look after"],"осторожно!"],
+["She ___ painting after she retired.","took up",["took in","took off","took over"],"начать заниматься (хобби)"],
+["A new manager will ___ the department next month.","take over",["take up","take in","take after"],"принять руководство"],
+["The thief tried to ___ with the money.","get away",["get along","get over","get off"],"улизнуть, скрыться"],
+["I called six times but couldn’t ___ to her.","get through",["get over","get along","get away"],"дозвониться, пробиться"],
+["You should ___ the bus at the next stop.","get off",["get on","get up","get over"],"выйти (из транспорта)"],
+["It was cold, so she ___ her coat and went out.","put on",["put off","put out","put up"],"надеть"],
+["Firefighters ___ the fire in an hour.","put out",["put off","put on","put away"],"потушить"],
+["Burglars ___ the house while we were on holiday.","broke into",["broke out","broke down","broke up"],"вломиться"],
+["The couple ___ after five years together.","broke up",["broke out","broke down","broke into"],"расстаться"],
+["He didn’t ___ at the meeting, so we started without him.","turn up",["turn down","turn off","turn into"],"появиться, прийти"],
+["Water ___ ice when the temperature drops below zero.","turns into",["turns up","turns down","turns off"],"превращаться"],
+["Many students ___ flu in winter.","come down with",["come up with","come across","come over"],"заболеть (чем-либо)"],
+["Don’t ___ the secret to anyone.","give away",["give in","give up","give out"],"выдать (тайну), отдать даром"],
+["He ___ his grandfather and wants to be a pilot too.","looks up to",["looks down on","looks out for","looks forward to"],"уважать, равняться на"],
+["Don’t ___ people who earn less than you.","look down on",["look up to","look after","look into"],"презирать, смотреть свысока"],
+["I ___ my old teacher in the supermarket yesterday.","ran into",["ran out of","ran over","ran away"],"случайно встретить"],
+["The prisoners tried to ___ at night.","run away",["run out","run into","run over"],"убежать, сбежать"],
+["The meeting ___ for three hours.","went on",["went off","went up","went over"],"продолжаться"],
+["Let’s ___ the report once more before we send it.","go over",["go on","go off","go up"],"просмотреть, проверить"],
+["Please ___ the books to the library tomorrow.","bring back",["bring up","bring about","bring in"],"вернуть, принести обратно"],
+["She ___ a story to explain why she was late.","made up",["made out","made for","made over"],"выдумать, сочинить"],
+["Guests must ___ at the hotel before noon.","check in",["check out","check up","check on"],"зарегистрироваться при заезде"],
+["Guests must ___ of the hotel by 11 a.m.","check out",["check in","check up","check on"],"выехать (из отеля)"],
+["My grandfather ___ last year.","passed away",["passed out","passed on","passed by"],"скончаться"],
+["He likes to ___ his new car to everyone.","show off",["show up","show in","show out"],"хвастаться"],
+["We must ___ sugar to stay healthy.","cut down on",["cut up","cut off","cut in"],"сократить потребление"],
+["I’m sure he will ___ soon; he only went to the shop.","come back",["come up","come over","come down"],"вернуться"],
+["She ___ a very difficult time after the accident.","went through",["went on","went over","went off"],"пережить, пройти через"],
+["Prices ___ by ten percent last year.","went up",["went off","went on","went over"],"вырасти (о ценах)"],
+["Factories should ___ less carbon dioxide into the air.","give off",["give up","give in","give away"],"выделять, испускать"],
+["Many species are ___ because of habitat loss.","dying out",["dying down","dying away","dying over"],"вымирать"],
+["Governments plan to ___ coal power by 2040.","phase out",["phase in","phase up","phase off"],"постепенно прекратить использование"],
+["Pollution has ___ most of the fish in the river.","wiped out",["wiped off","wiped up","wiped away"],"уничтожить полностью"],
+["Don’t ___ plastic bottles; recycle them.","throw away",["throw up","throw in","throw on"],"выбрасывать"],
+["The factory was ___ because it polluted the river.","shut down",["shut up","shut in","shut out"],"закрыть (предприятие)"],
+["Volunteers ___ the beach every weekend.","clean up",["clean out","clean off","clean in"],"убирать, очищать"],
+["The city has ___ land for a new park.","set aside",["set up","set off","set out"],"выделить, отложить"],
+["Students must ___ their homework by Friday.","hand in",["hand out","hand over","hand down"],"сдать (работу)"],
+["I need to ___ my maths before the exam.","brush up on",["brush off","brush away","brush aside"],"освежить знания"],
+["After being ill, she had to ___ with the class.","catch up",["catch on","catch out","catch at"],"догнать (по программе)"],
+["Let’s ___ the new words before the test.","go through",["go off","go up","go on"],"разобрать, повторить"],
+["Many students ___ for extra courses in summer.","sign up",["sign in","sign off","sign out"],"записаться"],
+["It took me an hour to ___ the answer to this problem.","work out",["work off","work up","work in"],"вычислить, найти решение"],
+["She ___ every word the teacher said.","wrote down",["wrote off","wrote in","wrote back"],"записать"],
+["If you miss lessons, you will ___ the others.","fall behind",["fall out","fall for","fall off"],"отстать"],
+["Please ___ your password to log in.","type in",["type up","type out","type off"],"ввести (текст)"],
+["You have to ___ before you can post a comment.","log in",["log off","log up","log down"],"войти в систему"],
+["Don’t forget to ___ your files regularly.","back up",["back off","back down","back out"],"сделать резервную копию"],
+["Remember to ___ the charger before the battery runs out.","plug in",["plug up","plug out","plug off"],"подключить к розетке"],
+["Please ___ the machine when you leave the lab.","switch off",["switch on","switch over","switch up"],"выключить"],
+["The new phone will ___ next month.","come out",["come in","come off","come up"],"выйти в продажу"],
+["Too many programs can ___ your computer.","slow down",["slow up","slow off","slow out"],"замедлить"],
+["The storm ___ the internet for two days.","cut off",["cut up","cut in","cut across"],"отключить, отрезать"]
+];
+var KEY="pv-ege-v1";
+var S={q:[],i:0,score:0,res:[],done:true,wrong:[],cur:null,t:0};
+var THEMES={"Все темы":null,"Работа и учёба":[1,11,13,17,24,27,30,31],"Путешествия и быт":[7,12,16,18,25,29,32],"Люди и отношения":[3,4,6,10,14,19,22,23,26],"Идеи и события":[0,2,5,8,9,15,20,21,28]};
+var SET=(function(){var d=load().set||{};return{mode:d.mode==="type"?"type":"choice",timer:!!d.timer,level:["1","2","3"].indexOf(d.level)>=0?d.level:"0",groups:Array.isArray(d.groups)?d.groups:[],theme:THEMES[d.theme]!==undefined?d.theme:"Все темы"}})();
+function persist(){var d=load();d.set=SET;save(d)}
+THEMES["Работа и учёба"].push(34,58);THEMES["Путешествия и быт"].push(37,38,39,54,55);THEMES["Люди и отношения"].push(33,41,45,46,47,48,56,57);THEMES["Идеи и события"].push(35,36,40,42,43,44,49,50,51,52,53);
+THEMES["Среда обитания (Environment)"]=[62,63,64,65,66,67,68,69,12,20];
+THEMES["Образование (Education)"]=[70,71,72,73,74,75,76,77];
+THEMES["Технологии (Technologies)"]=[78,79,80,81,82,83,84,85];
+var ROUNDS=["Работа и учёба","Среда обитания (Environment)","Путешествия и быт","Образование (Education)","Технологии (Technologies)","Люди и отношения","Здоровье и события"];
+var TOURIDS=[[1,2,8,13,14,17,24,31,34,42,50,51],[12,15,20,58,62,63,64,65,66,67,68,69],[0,7,16,18,25,28,29,32,37,38,54,55],[9,11,27,30,70,71,72,73,74,75,76,77],[21,40,52,61,78,79,80,81,82,83,84,85],[3,4,6,19,23,26,41,45,46,47,48,56,57],[5,10,22,33,35,36,39,43,44,49,53,59,60]];
+var TS={2:"The manager had to ___ the meeting because half of the team was ill.",8:"After weeks of brainstorming, our team ___ a solution.",13:"Don’t ___ the report until the last day before the deadline.",14:"I can’t ___ my boss’s constant complaints any longer.",29:"Hurry ___, we’ll miss the train!",12:"Many countries will ___ fresh water by 2050.",15:"A forest fire ___ during the hot, dry summer.",58:"We must ___ plastic and use more reusable bags.",9:"I ___ an interesting article while preparing for my exam.",21:"The new app ___ to be much faster than the old one.",40:"Hackers ___ the company’s computer system last night.",52:"The company wants to ___ the old model of the phone.",61:"The price of smartphones ___ by ten percent last year.",4:"Please ___ my little sister while I’m at work.",10:"He ___ smoking last year, and his health improved.",33:"After the illness she ___ yoga to stay fit.",36:"I called the clinic six times but couldn’t ___ to the doctor.",43:"A simple cold sometimes ___ a serious illness.",59:"The doctor said the pain should not ___ after the treatment."};
+var E=[1,2,4,6,7,10,16,17,18,23,25,29,32,37,38,49,52,53,54,55,59,61,66,68,70,76,78,79,80,82],H=[0,14,20,35,36,44,45,58,60,63,64,65,69,71,85];
+var IRR={took:"take",takes:"take",turned:"turn",turns:"turn",came:"come",ran:"run",brought:"bring",went:"go",broke:"break",gave:"give",made:"make",handed:"hand",carried:"carry",fell:"fall",dropped:"drop",laid:"lay",passed:"pass",looks:"look",looking:"look",wrote:"write",wiped:"wipe",dying:"die"};
+function LEM(a){var w=a.split(" ")[0];return a==="up"?"hurry":IRR[w]||w}
+function K(t){var p=t.replace(/…/g," ").replace(/\s+/g," ").trim().split(" ");p[0]=IRR[p[0]]||p[0];return p.join(" ")}
+var MEAN={};
+"make for:направляться к|make over:переделывать, передавать|turn in:сдавать; ложиться спать|turn over:перевернуть(ся)|call on:навестить; призвать|call up:позвонить; призвать на службу|call for:требовать, нуждаться в|take in:понять, усвоить; обмануть|look for:искать|look out for:остерегаться, высматривать|come over:зайти в гости|come round:заглянуть; прийти в себя|come off:получиться; отваливаться|give in:сдаться, уступить|give out:раздавать; заканчиваться|hand over:передать|hand down:передать по наследству|run over:переехать (машиной)|run away from:убегать от|put away:убрать на место|put down to:объяснять чем-либо|put through:соединить по телефону|put forward:выдвинуть (идею)|break in:вломиться; перебить|break off:прервать; отломить|set in:наступить (о погоде, болезни)|set down:записать; высадить|set about:приняться за|bring in:ввести; принести доход|bring down:снизить; свергнуть|turn off:выключить|turn round:развернуться|carry on:продолжать|carry away:увлечь|carry off:успешно справиться; унести|pick out:выбрать|pick on:придираться|pick at:ковырять (еду)|fall off:упасть; уменьшиться|fall for:влюбиться; попасться на уловку|drop in:заглянуть|drop off:подвезти; задремать|drop by:заглянуть мимоходом|look over:бегло просмотреть|look on:наблюдать со стороны|lay down:установить (правила); положить|lay out:разложить; спланировать|lay on:обеспечить, организовать|get on:сесть в транспорт; ладить|get up:вставать|put up:поставить; разместить|run out:закончиться|check up:проверить (здоровье)|check on:проверять, присматривать|pass out:потерять сознание|pass on:передать дальше|pass by:проходить мимо|show up:появиться|show in:проводить внутрь|show out:проводить к выходу|cut up:нарезать|cut in:перебить; влезть без очереди|come up:возникнуть; подойти|come down:спуститься; упасть|die down:стихать|die away:затихать|phase in:постепенно вводить|wipe off:стереть|wipe up:вытереть (жидкость)|wipe away:смахнуть, стереть|throw up:тошнить|throw in:добавить|throw on:быстро накинуть|shut up:замолчать|shut in:запереть|shut out:не пускать; исключить|clean out:вычистить; опустошить|clean off:счистить|set out:отправиться; изложить|brush off:отмахнуться; отряхнуть|brush away:смахнуть|brush aside:отмахнуться, проигнорировать|catch on:понять; стать популярным|catch out:поймать на ошибке|catch at:ухватиться за|sign in:войти (в аккаунт)|sign off:закончить; расписаться|sign out:выйти (из системы)|work off:избавиться (нагрузкой)|work up:развить; довести (до состояния)|work in:вписать, вставить|write off:списать|write in:вписать; написать в организацию|write back:ответить письменно|type up:перепечатать набело|type out:напечатать целиком|log off:выйти из системы|back off:отступить|back down:уступить|back out:отказаться от обязательства|plug up:заткнуть|switch on:включить|switch over:переключиться|switch up:изменить, разнообразить|come in:войти|slow up:замедлить(ся)|cut across:пересечь напрямик".split("|").forEach(function(p){var a=p.split(":");MEAN[a[0]]=a[1]});
+POOL.forEach(function(it){MEAN[K(it[1])]=it[3]});
+function others(it){
+  var a=it[2].map(function(o){return{o:o,g:MEAN[K(o)]}});
+  if(!a.some(function(x){return x.g}))return"";
+  return"Другие варианты: "+a.map(function(x){return"<b>"+esc(x.o)+"</b>"+(x.g?" — "+esc(x.g):"")}).join("; ")+".";
+}
+var IT=POOL.map(function(it,i){return{it:it,i:i,l:E.indexOf(i)>=0?1:H.indexOf(i)>=0?3:2,b:LEM(it[1])}});
+var GR={};IT.forEach(function(x){(GR[x.b]=GR[x.b]||[]).push(x.i)});
+var GROUPS=Object.keys(GR).filter(function(k){return GR[k].length>=3}).sort();
+function curPool(){
+  var ids=SET.groups.length?[].concat.apply([],SET.groups.map(function(g){return GR[g]||[]})):THEMES[SET.theme];
+  return IT.filter(function(x){return(!ids||ids.indexOf(x.i)>=0)&&(SET.level==="0"||x.l===+SET.level)&&(SET.mode!=="type"||x.it[1].indexOf("…")<0)}).map(function(x){return x.it});
+}
+function bindRestart(id){var b=document.getElementById(id);if(!b)return;b.addEventListener("click",function(){if(b.dataset.s){startTour()}else{b.dataset.s="1";b.textContent="Нажмите ещё раз: тур начнётся заново"}})}
+function review(k){
+  clearInterval(S.t);S.done=true;
+  var q=S.q[k],it=q.it,h=S.hist[k],ans=it[1],parts=it[0].split("___"),typ=SET.mode==="type";
+  var cur=(k===S.i&&S.cur!==null),top=S.cur!==null?S.i:S.i-1;
+  var o=(S.tour?'<div class="rb"><div class="rn">Раунд '+(S.tour.i+1)+' из '+ROUNDS.length+'</div><div class="rt">'+esc(S.rname)+'</div></div>':'')+cells()+'<div class="task">Задание '+(k+1)+' из '+S.q.length+'. Просмотр, ответ изменить нельзя.</div>';
+  o+='<p class="sentence">'+esc(parts[0])+'<span class="gap '+(h.ok?"ok":"bad")+'">'+esc(ans)+'</span>'+esc(parts[1]||"")+'</p>';
+  if(typ)o+='<p class="hint2">Ваш ответ: '+esc(h.n===-2?h.t:"нет ответа")+'</p>';
+  else{o+='<div class="opts">';q.opts.forEach(function(x,j){o+='<button class="opt '+(x===ans?"right":j===h.n?"wrong":"dim")+'" disabled><span class="k">'+"ABCD"[j]+'</span><span>'+esc(x)+'</span></button>'});o+='</div>'}
+  o+='<div class="fb"><b>'+(h.n===-1?"Время вышло.":h.ok?"Верно.":"Неверно.")+'</b> Правильный ответ: <b>'+esc(ans)+'</b> — '+esc(it[3])+'.<div class="oth">'+others(it)+'</div></div>';
+  o+='<div class="row nav">'+(k>0?'<button class="btn ghost" id="bk">Назад</button>':'')+'<button class="btn" id="fw">'+(cur?'Дальше':'Вперёд')+'</button><button class="btn ghost" id="rs">Начать сначала</button></div>';
+  el.innerHTML=o;
+  var bk=document.getElementById("bk");if(bk)bk.addEventListener("click",function(){review(k-1)});
+  var fw=document.getElementById("fw");fw.addEventListener("click",function(){if(cur)next();else if(k+1<=top)review(k+1);else render()});fw.focus();
+  bindRestart("rs");
+}
+function startTour(){clearInterval(S.t);S.tour={i:0,log:[],sc:[]};tourRound()}
+function tourRound(){
+  var th=ROUNDS[S.tour.i],p=TOURIDS[S.tour.i].map(function(i){var c=POOL[i].slice();if(TS[i])c[0]=TS[i];c.ix=i;return c});
+  if(SET.mode==="type")p=p.filter(function(it){return it[1].indexOf("…")<0});
+  S.rname=th;start(shuffle(p));
+}
+function tourFinish(){
+  var T=S.tour;S.done=true;stat();
+  T.sc.push({name:S.rname,ok:S.score,n:S.q.length});
+  if(T.i>=ROUNDS.length-1)return tourReport();
+  el.innerHTML=cells()+'<div class="task">Раунд '+(T.i+1)+' из '+ROUNDS.length+' завершён: '+esc(S.rname)+'</div><div class="score">'+S.score+' из '+S.q.length+'</div><p>Следующая тема: '+esc(ROUNDS[T.i+1])+'.</p><div class="row"><button class="btn" id="nr">Следующий раунд</button><button class="btn ghost" id="stop">Закончить и показать итоги</button><button class="btn ghost" id="rs">Начать сначала</button></div>';
+  document.getElementById("nr").addEventListener("click",function(){T.i++;tourRound()});
+  document.getElementById("stop").addEventListener("click",tourReport);
+  bindRestart("rs");
+  document.getElementById("nr").focus();
+}
+function csvOf(rows,sep){
+  var q=function(s){return'"'+String(s).replace(/"/g,'""')+'"'},LN=["","Лёгкий","Средний","Тяжёлый"],d=new Date().toISOString().slice(0,10);
+  var all=[["Дата","Раунд","№","Предложение","Верный ответ","Ответ ученика","Значение","Уровень","Результат"]].concat(rows.map(function(r){return[d,r.round,r.no,r.sentence,r.answer,r.chosen,r.ru,LN[r.level],r.ok?"верно":"ошибка"]}));
+  return all.map(function(a){return a.map(q).join(sep)}).join(String.fromCharCode(13,10));
+}
+function tourReport(){
+  var T=S.tour;S.done=true;stat();
+  var tn=0,to=0;T.sc.forEach(function(r){tn+=r.n;to+=r.ok});
+  var bad=T.log.filter(function(r){return!r.ok});
+  var h='<div class="task">Итоги тура</div><div class="score">'+to+' из '+tn+'</div>';
+  h+='<div class="tw"><table><thead><tr><th>Раунд</th><th>Верно</th></tr></thead><tbody>'+T.sc.map(function(r){return'<tr><td>'+esc(r.name)+'</td><td>'+r.ok+' из '+r.n+'</td></tr>'}).join("")+'</tbody></table></div>';
+  h+='<h2 class="h2">Где были ошибки: '+bad.length+'</h2>';
+  if(bad.length)h+='<div class="tw"><table><thead><tr><th>Раунд</th><th>Предложение</th><th>Верный ответ</th><th>Ответ ученика</th><th>Значение</th></tr></thead><tbody>'+bad.map(function(r){return'<tr class="weak"><td>'+esc(r.round)+'</td><td>'+esc(r.sentence).replace("___","<b>___</b>")+'</td><td><b>'+esc(r.answer)+'</b></td><td>'+esc(r.chosen)+'</td><td>'+esc(r.ru)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  else h+='<p>Ошибок нет.</p>';
+  h+='<div class="row"><button class="btn" id="dl">Скачать CSV</button><button class="btn ghost" id="cp">Копировать таблицу</button><button class="btn ghost" id="mn">Настройки</button><button class="btn ghost" id="rs">Пройти тур заново</button></div><p class="hint" id="exm"></p><p class="hint">В файл попадают все ответы тура, верные и неверные, с колонкой «Результат». Разделитель — точка с запятой, файл открывается в Excel.</p>';
+  el.innerHTML=h;
+  var m=document.getElementById("exm");
+  document.getElementById("mn").addEventListener("click",menu);
+  bindRestart("rs");
+  var plainDl=function(){try{var bl=new Blob([String.fromCharCode(65279)+csvOf(T.log,";")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="phrasal-verbs-tour-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);m.textContent="Файл скачивается. Если ничего не произошло, нажмите «Копировать таблицу»."}catch(e){m.textContent="Не удалось скачать файл. Нажмите «Копировать таблицу»."}};
+  document.getElementById("dl").addEventListener("click",function(){
+    var cu=window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null);
+    cu.then(function(dn){
+      if(!dn){plainDl();return}
+      return dn.save({filename:"phrasal-verbs-tour-"+new Date().toISOString().slice(0,10)+".csv",data:String.fromCharCode(65279)+csvOf(T.log,";")}).then(function(){m.textContent="Файл сохранён."},function(e){m.textContent=e&&e.code==="declined"?"Сохранение отменено.":"Не удалось сохранить файл. Нажмите «Копировать таблицу»."});
+    }).catch(plainDl);
+  });
+  document.getElementById("cp").addEventListener("click",function(){
+    var t=csvOf(T.log,String.fromCharCode(9));
+    var fail=function(){m.innerHTML='<textarea class="exm" readonly rows="6" aria-label="Таблица для копирования"></textarea>';var ta=m.firstChild;ta.value=t;ta.focus();ta.select()};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){m.textContent="Таблица скопирована. Вставьте её в Excel или Google Таблицы."},fail);else fail();
+  });
+}
+function rec(v,ok){var d=load(),s=d.stats||{},r=s[v]||{n:0,ok:0};r.n++;if(ok)r.ok++;s[v]=r;d.stats=s;save(d)}
+function progress(){S.tour=null;
+  S.done=true;clearInterval(S.t);stat();
+  var st=load().stats||{};
+  var rows=IT.filter(function(x){return st[x.it[1]]}).map(function(x){var r=st[x.it[1]];return{x:x,r:r,p:Math.round(r.ok/r.n*100)}}).sort(function(a,b){return a.p-b.p||b.r.n-a.r.n});
+  var h='<div class="task">Мой прогресс</div>',tn=0,to=0,LN=["","Лёгкий","Средний","Тяжёлый"];
+  if(!rows.length)h+='<p>Результатов пока нет. Пройдите раунд, и здесь появится таблица по каждому глаголу.</p>';
+  else{
+    rows.forEach(function(o){tn+=o.r.n;to+=o.r.ok});
+    h+='<p>Ответов: '+tn+', верных: '+to+' ('+Math.round(to/tn*100)+'%). Глаголов не пробовали: '+(IT.length-rows.length)+'. Слабые места вверху таблицы.</p><div class="tw"><table><thead><tr><th>Глагол</th><th>Значение</th><th>Уровень</th><th>Верно</th><th>Доля</th></tr></thead><tbody>';
+    rows.forEach(function(o){h+='<tr class="'+(o.p<60?"weak":o.p>=85?"good":"")+'"><td><b>'+esc(o.x.it[1])+'</b></td><td>'+esc(o.x.it[3])+'</td><td>'+LN[o.x.l]+'</td><td>'+o.r.ok+' из '+o.r.n+'</td><td><span class="pb"><i style="width:'+o.p+'%"></i></span>'+o.p+'%</td></tr>'});
+    h+='</tbody></table></div>';
+  }
+  var weak=rows.filter(function(o){return o.p<70&&(SET.mode!=="type"||o.x.it[1].indexOf("…")<0)}).map(function(o){return o.x.it});
+  h+='<div class="row"><button class="btn" id="weak"'+(weak.length?"":" disabled")+'>Тренировать слабые ('+weak.length+')</button><button class="btn ghost" id="back">Настройки</button>'+(rows.length?'<button class="btn ghost" id="reset">Стереть результаты</button>':'')+'</div>';
+  el.innerHTML=h;
+  document.getElementById("back").addEventListener("click",menu);
+  document.getElementById("weak").addEventListener("click",function(){start(shuffle(weak).slice(0,10))});
+  var rs=document.getElementById("reset");
+  if(rs)rs.addEventListener("click",function(){if(rs.dataset.s){var d=load();delete d.stats;save(d);progress()}else{rs.dataset.s="1";rs.textContent="Нажмите ещё раз, чтобы стереть"}});
+}
+var el=document.getElementById("sheet");
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function stat(){var d=load();document.getElementById("stat").textContent=d.best!=null?"Лучший результат: "+d.best+" из 10":"Раунд из 10 заданий"}
+function start(items){
+  S.q=items.map(function(it){return{it:it,opts:shuffle([it[1]].concat(it[2]))}});
+  S.i=0;S.score=0;S.res=[];S.hist=[];S.wrong=[];S.done=false;S.cur=null;render();
+}
+function newRound(){
+  var pool=curPool();if(!pool.length)return;
+  if(SET.mode==="type")pool=pool.filter(function(it){return it[1].indexOf("…")<0});
+  start(shuffle(pool).slice(0,10));
+}
+function seg(name,opts,cur){var ar=Array.isArray(cur);var is=function(v){return ar?(v===""?!cur.length:cur.indexOf(v)>=0):v===cur};return '<div class="seg" role="group" aria-label="'+name+'">'+opts.map(function(o){return '<button class="chip'+(is(o[0])?' on':'')+'" data-k="'+name+'" data-v="'+o[0]+'" aria-pressed="'+is(o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'}
+function menu(){S.tour=null;
+  S.done=true;clearInterval(S.t);stat();
+  var h='<div class="task">Тур по темам</div><div class="fb">7 раундов подряд, в каждом все глаголы одной темы: работа и учёба, среда обитания, путешествия и быт, образование, технологии, люди и отношения, здоровье и события. В каждом раунде предложения про эту же тему. В конце таблица ошибок, её можно скачать. Формат ответа и таймер берутся из настроек ниже.</div><div class="row"><button class="btn" id="tour">Начать тур</button></div><div class="task" style="margin-top:22px">Свой раунд</div>';
+  h+='<h2 class="h2">Формат</h2>'+seg("mode",[["choice","Выбор из четырёх"],["type","Ввод ответа"]],SET.mode);
+  h+='<h2 class="h2">Время</h2>'+seg("timer",[["0","Без таймера"],["1","На время (20 с, при вводе 30 с)"]],SET.timer?"1":"0");
+  h+='<h2 class="h2">Тема</h2>'+seg("theme",Object.keys(THEMES).map(function(k){return[k,k]}),SET.theme);
+  h+='<h2 class="h2">Группы по глаголу (можно выбрать несколько)</h2>'+seg("group",[["","Все группы"]].concat(GROUPS.map(function(g){return[g,g+" ("+GR[g].length+")"]})),SET.groups);
+  h+='<h2 class="h2">Уровень</h2>'+seg("level",[["0","Любой"],["1","Лёгкий"],["2","Средний"],["3","Тяжёлый"]],SET.level);
+  var cnt=curPool().length;
+  h+='<div class="row"><button class="btn" id="go"'+(cnt?'':' disabled')+'>Начать</button><button class="btn ghost" id="prog">Мой прогресс</button></div><p class="hint">Заданий в наборе: '+cnt+'. Если выбрана группа, тема не учитывается, и наоборот.</p>';
+  el.innerHTML=h;
+  el.querySelectorAll(".chip").forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.k,v=b.dataset.v;if(k==="group"){if(v==="")SET.groups=[];else{var ix=SET.groups.indexOf(v);if(ix>=0)SET.groups.splice(ix,1);else SET.groups.push(v)}SET.theme="Все темы"}
+    else{SET[k]=k==="timer"?v==="1":v;if(k==="theme")SET.groups=[]}
+    persist();menu();
+    var n=el.querySelector('.chip[data-k="'+k+'"][data-v="'+v+'"]');if(n)n.focus();
+  })});
+  document.getElementById("go").addEventListener("click",newRound);
+  document.getElementById("prog").addEventListener("click",progress);
+  document.getElementById("tour").addEventListener("click",startTour);
+}
+function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g," ").trim()}
+function checkTyped(){var v=document.getElementById("inp").value;if(!norm(v))return;S.typed=v;pick(-2,norm(v)===norm(S.q[S.i].it[1]))}
+function startTimer(){
+  clearInterval(S.t);if(!SET.timer)return;
+  var tot=SET.mode==="type"?30:20,t0=Date.now(),bar=document.getElementById("tbar");
+  S.t=setInterval(function(){
+    var left=tot-(Date.now()-t0)/1000;
+    if(left<=0){clearInterval(S.t);pick(-1,false);return}
+    bar.style.width=(left/tot*100)+"%";bar.parentNode.dataset.low=left<5?"1":"";
+  },100);
+}
+function cells(){
+  var h='<div class="cells" aria-hidden="true">';
+  for(var k=0;k<S.q.length;k++){var c=S.res[k]===true?"ok":S.res[k]===false?"bad":k===S.i?"cur":"";h+='<span class="cell '+c+'"></span>'}
+  return h+"</div>";
+}
+function render(){
+  stat();
+  S.done=false;if(S.i>=S.q.length){return finish()}
+  var q=S.q[S.i],parts=q.it[0].split("___");
+  var gap='<span class="gap" id="gap">&nbsp;</span>';
+  var typ=SET.mode==="type";
+  var h=(S.tour?'<div class="rb"><div class="rn">Раунд '+(S.tour.i+1)+' из '+ROUNDS.length+'</div><div class="rt">'+esc(S.rname)+'</div></div>':'')+cells()+'<div class="task">Задание '+(S.i+1)+' из '+S.q.length+(typ?'. Впишите фразовый глагол в нужной форме.':'. Выберите вариант, который подходит в пропуск.')+'</div>';
+  if(SET.timer)h+='<div class="timer" aria-hidden="true"><span id="tbar"></span></div>';
+  h+='<p class="sentence">'+esc(parts[0])+gap+esc(parts[1]||"")+'</p>';
+  if(typ){h+='<p class="hint2">Подсказка: '+esc(q.it[3])+'.</p><div class="row typ"><input class="inp" id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ответ"><button class="btn" id="ok">Проверить</button></div>'}
+  else{h+='<div class="opts">';q.opts.forEach(function(o,n){h+='<button class="opt" data-n="'+n+'"><span class="k">'+"ABCD"[n]+'</span><span>'+esc(o)+'</span></button>'});h+='</div>'}
+  h+='<div id="fb"></div>';if(S.tour)h+='<div class="row nav">'+(S.i>0?'<button class="btn ghost" id="bk">Назад</button>':'')+'<button class="btn ghost" id="rs">Начать сначала</button></div>';
+  el.innerHTML=h;S.cur=null;
+  if(typ){var ip=document.getElementById("inp");ip.focus();ip.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();checkTyped()}});document.getElementById("ok").addEventListener("click",checkTyped)}
+  else el.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){pick(+b.dataset.n)})});
+  startTimer();
+  var bk0=document.getElementById("bk");if(bk0)bk0.addEventListener("click",function(){review(S.i-1)});
+  bindRestart("rs");
+}
+function pick(n,ok0){
+  if(S.cur!==null||S.done)return;
+  var q=S.q[S.i],ans=q.it[1],ok=ok0!==undefined?ok0:q.opts[n]===ans;S.cur=n;S.res[S.i]=ok;S.hist[S.i]={n:n,ok:ok,t:S.typed||""};rec(ans,ok);
+  if(S.tour)S.tour.log.push({round:S.rname,no:S.i+1,sentence:q.it[0],answer:ans,chosen:(n>=0?q.opts[n]:n===-2?(S.typed||""):"")||"(нет ответа)",ru:q.it[3],level:IT[q.it.ix!=null?q.it.ix:POOL.indexOf(q.it)].l,ok:ok});
+  clearInterval(S.t);var ip=document.getElementById("inp");if(ip)ip.disabled=true;var ob=document.getElementById("ok");if(ob)ob.disabled=true;
+  if(ok)S.score++;else S.wrong.push(q.it);
+  var gap=document.getElementById("gap");gap.textContent=ans;gap.className="gap "+(ok?"ok":"bad");
+  el.querySelectorAll(".opt").forEach(function(b,k){
+    b.disabled=true;
+    if(q.opts[k]===ans)b.classList.add("right");
+    else if(k===n)b.classList.add("wrong");else b.classList.add("dim");
+  });
+  var last=S.i===S.q.length-1;
+  document.getElementById("fb").innerHTML='<div class="fb"><b>'+(n===-1?"Время вышло.":ok?"Верно.":"Неверно.")+'</b> Правильный ответ: <b>'+esc(ans)+'</b> — '+esc(q.it[3])+'.<div class="oth">'+others(q.it)+'</div></div>'+
+    '<div class="row"><button class="btn" id="next">'+(last?"Показать результат":"Дальше")+'</button></div>';
+  var nb=document.getElementById("next");nb.addEventListener("click",next);nb.focus();
+  cellsUpdate();
+}
+function cellsUpdate(){var c=el.querySelector(".cells");if(c)c.outerHTML=cells()}
+function next(){S.i++;render()}
+function finish(){if(S.tour)return tourFinish();
+  S.done=true;
+  var d=load();if(S.q.length===10)d.best=Math.max(d.best||0,S.score);d.rounds=(d.rounds||0)+1;save(d);stat();
+  var msg=S.score>=9?"Отличный результат.":S.score>=7?"Хорошо, осталось подтянуть несколько глаголов.":S.score>=5?"Неплохо. Разберите ошибки ниже и пройдите раунд ещё раз.":"Пока сложно. Разберите ошибки и повторите.";
+  var h=cells()+'<div class="task">Результат раунда</div><div class="score">'+S.score+' из '+S.q.length+'</div><div>'+msg+'</div>';
+  if(S.wrong.length){
+    h+='<ul class="list">';
+    S.wrong.forEach(function(it){h+='<li>'+esc(it[0]).replace("___","<b>"+esc(it[1])+"</b>")+'<small>'+esc(it[1])+' — '+esc(it[3])+'</small></li>'});
+    h+='</ul>';
+  }
+  h+='<div class="row"><button class="btn" id="again">Новый раунд</button><button class="btn ghost" id="menu">Настройки</button><button class="btn ghost" id="prog2">Мой прогресс</button>';
+  if(S.wrong.length)h+='<button class="btn ghost" id="redo">Повторить ошибки</button>';
+  h+='</div>';
+  el.innerHTML=h;
+  document.getElementById("again").addEventListener("click",newRound);
+  document.getElementById("menu").addEventListener("click",menu);
+  document.getElementById("prog2").addEventListener("click",progress);
+  var r=document.getElementById("redo");if(r)r.addEventListener("click",function(){start(shuffle(S.wrong))});
+}
+document.addEventListener("keydown",function(e){
+  if(S.done)return;
+  if(e.key>="1"&&e.key<="4"&&SET.mode!=="type"){pick(+e.key-1)}
+  else if(e.key==="Enter"&&S.cur!==null){e.preventDefault();next()}
+});
+menu();
+</script>
+</body>
+</html>
